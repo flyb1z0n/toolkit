@@ -21,7 +21,7 @@ Arguments (all optional, free-form): MR/PR URLs, reviewer names, extra context.
 
 ## 2. Message structure
 
-Always use this structure, with each part on its own line:
+For one MR, use this structure, with each part on its own line:
 
 ```
 PTAL: <MR_URL>
@@ -29,11 +29,19 @@ short lowercase summary of what changed
 cc: <@REVIEWER_1> <@REVIEWER_2>
 ```
 
-- For several MRs, repeat the `PTAL:` and summary lines for each MR, then put a single `cc:` line at the end.
+For several MRs, write `PTAL:` once, then one bullet per MR with its link and summary, then a single `cc:` line:
+
+```
+PTAL:
+- <MR_URL_1> short lowercase summary of what changed
+- <MR_URL_2> short lowercase summary of what changed
+cc: <@REVIEWER_1> <@REVIEWER_2>
+```
+
 - Read my own recent messages in `#students-mr-review` with the Slack MCP tools, and copy my phrasing and casing for the summary. The structure above wins over older messages that use a different layout.
 - Keep it short: the summary line is **8 words at most** per MR (e.g. "return 400 for unreadable request bodies"). Count the words before showing the draft, and shorten it if it's over.
 - The summary describes what the change does in plain words. It isn't the raw MR title, has no trailing period, and doesn't mention AI.
-- Don't add greetings, emoji, or bullet lists unless my recent messages use them.
+- Don't add greetings or emoji unless my recent messages use them, and no bullets beyond the several-MR list above.
 
 ## 3. Reviewers
 
