@@ -109,6 +109,65 @@ if [ -f "$CURSOR_STATUSLINE_SOURCE" ]; then
   fi
 fi
 
+# --- Grok Build statusline installation (reuses the Cursor script: Grok sends the same JSON fields) ---
+GROK_DIR="${GROK_HOME:-$HOME/.grok}"
+GROK_STATUSLINE_TARGET="$GROK_DIR/statusline.sh"
+GROK_CONFIG_FILE="$GROK_DIR/config.toml"
+if [ -n "${GROK_HOME:-}" ]; then
+  GROK_EXPECTED_CMD="$GROK_STATUSLINE_TARGET"
+else
+  GROK_EXPECTED_CMD="~/.grok/statusline.sh"
+fi
+
+if [ -f "$CURSOR_STATUSLINE_SOURCE" ]; then
+  echo ""
+  echo "📊 Grok Build statusline available (same as the Cursor CLI one)"
+  NAMES+=("grok statusline.sh")
+
+  if [ -L "$GROK_STATUSLINE_TARGET" ] && [ "$(readlink -f "$GROK_STATUSLINE_TARGET")" = "$(readlink -f "$CURSOR_STATUSLINE_SOURCE")" ]; then
+    echo "✓ Grok statusline is already installed and up to date."
+    STATUSES+=("up-to-date")
+  else
+    read -rp "  Install Grok Build statusline? [y/N] " answer
+    case "$answer" in
+      [yY]|[yY][eE][sS])
+        mkdir -p "$GROK_DIR"
+        ln -sf "$CURSOR_STATUSLINE_SOURCE" "$GROK_STATUSLINE_TARGET"
+        STATUSES+=("installed")
+        ;;
+      *)
+        STATUSES+=("skipped")
+        ;;
+    esac
+  fi
+
+  # Ensure config.toml has a [ui.status_line] table pointing to the script (Grok reads it at startup)
+  if [ -L "$GROK_STATUSLINE_TARGET" ] && [ "$(readlink -f "$GROK_STATUSLINE_TARGET")" = "$(readlink -f "$CURSOR_STATUSLINE_SOURCE")" ]; then
+    [ -L "$GROK_CONFIG_FILE" ] && GROK_CONFIG_FILE="$(readlink -f "$GROK_CONFIG_FILE")"
+    GROK_TABLE=$(printf '[ui.status_line]\ntype = "command"\ncommand = "%s"\npadding = 0' "$GROK_EXPECTED_CMD")
+    CURRENT_CMD=""
+    if [ -f "$GROK_CONFIG_FILE" ]; then
+      CURRENT_CMD=$(awk -F'"' '
+        /^[[:space:]]*\[/ { in_table = ($0 ~ /^[[:space:]]*\[ui\.status_line\][[:space:]]*$/) }
+        in_table && $1 ~ /^[[:space:]]*command[[:space:]]*=/ { print $2 }' "$GROK_CONFIG_FILE")
+    fi
+    if [ "$CURRENT_CMD" != "$GROK_EXPECTED_CMD" ]; then
+      if [ -f "$GROK_CONFIG_FILE" ]; then
+        awk '
+          /^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[ui\.status_line\][[:space:]]*$/) }
+          !skip' "$GROK_CONFIG_FILE" > "$GROK_CONFIG_FILE.tmp"
+        printf '\n%s\n' "$GROK_TABLE" >> "$GROK_CONFIG_FILE.tmp"
+        mv "$GROK_CONFIG_FILE.tmp" "$GROK_CONFIG_FILE"
+        echo "  ✓ Updated [ui.status_line] in $GROK_CONFIG_FILE (restart Grok to apply)"
+      else
+        mkdir -p "$(dirname "$GROK_CONFIG_FILE")"
+        printf '%s\n' "$GROK_TABLE" > "$GROK_CONFIG_FILE"
+        echo "  ✓ Created $GROK_CONFIG_FILE with [ui.status_line] (restart Grok to apply)"
+      fi
+    fi
+  fi
+fi
+
 # --- Commands installation ---
 for cmd in "$SOURCE_DIR"/*.md; do
   name="$(basename "$cmd")"
