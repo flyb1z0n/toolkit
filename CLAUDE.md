@@ -14,7 +14,7 @@ There is no build system, test suite, or package manager. All files are plain sh
 ./install.sh
 ```
 
-Creates symlinks from `.claude/commands/*.md` → `~/.claude/commands/` and `.claude/statusline.sh` → `~/.claude/statusline.sh`, updates `~/.claude/settings.json` for the statusline, does the same for `.cursor/statusline.sh` → `~/.cursor/statusline.sh` and `~/.cursor/cli-config.json`, and appends a `source` line for `loader.sh` to both `~/.zshrc` and `~/.bashrc`.
+Creates symlinks from `.claude/commands/*.md` → `~/.claude/commands/` and `.claude/statusline.sh` → `~/.claude/statusline.sh`, updates `~/.claude/settings.json` for the statusline, does the same for `.cursor/statusline.sh` → `~/.cursor/statusline.sh` and `~/.cursor/cli-config.json`, links that same script to `~/.grok/statusline.sh` (or `$GROK_HOME/statusline.sh`) and writes the `[ui.status_line]` table in `~/.grok/config.toml`, and appends a `source` line for `loader.sh` to both `~/.zshrc` and `~/.bashrc`.
 
 To load aliases manually, add to `.zshrc` or `.bashrc`:
 ```bash
@@ -65,6 +65,11 @@ Cursor CLI twin of the Claude statusline (symlinked to `~/.cursor/statusline.sh`
 cached in `~/.cache/cursor-statusline/quota.json` and refreshed in a detached background job at most every 5 min,
 because the CLI kills the script on every update and times it out after 2s. When changing shared layout, update
 both statusline scripts.
+
+Grok Build uses this same script (symlinked to `~/.grok/statusline.sh`, wired up via `[ui.status_line]` in
+`~/.grok/config.toml`). Grok's stdin JSON has `model.display_name`, `workspace.current_dir`, `cwd`, and
+`context_window.used_percentage`, but not `model.param_summary`, `model.max_mode`, `autorun`, or `worktree`, so keep
+those optional (`// default`) in the script.
 
 ## Commit style
 

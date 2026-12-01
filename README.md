@@ -29,6 +29,7 @@ Global rules located in `.cursor/rules/`:
 |------|--------|-------|
 | Claude Code | `.claude/statusline.sh` | dir, git branch, model, context bar, 5-hour quota bar |
 | Cursor CLI | `.cursor/statusline.sh` | dir, git branch, model (+ MAX / autorun), context bar, monthly spend vs. limit |
+| Grok Build | `.cursor/statusline.sh` (shared) | same as Cursor CLI, minus model params / MAX / autorun (Grok doesn't send them) |
 
 The Cursor spend bar reads the CLI's login token from the macOS keychain and caches the result for 5 minutes in `~/.cache/cursor-statusline/`.
 
