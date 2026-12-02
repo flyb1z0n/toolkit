@@ -276,6 +276,43 @@ if [ -d "$RULES_SOURCE_DIR" ]; then
   done
 fi
 
+# --- Grok Build rules installation (every *.md in $GROK_HOME/rules/ applies to all projects) ---
+GROK_RULES_SOURCE_DIR="$SCRIPT_DIR/.grok/rules"
+GROK_RULES_TARGET_DIR="$GROK_DIR/rules"
+
+if [ -d "$GROK_RULES_SOURCE_DIR" ]; then
+  mkdir -p "$GROK_RULES_TARGET_DIR"
+  for rule in "$GROK_RULES_SOURCE_DIR"/*.md; do
+    name="$(basename "$rule")"
+    target="$GROK_RULES_TARGET_DIR/$name"
+    NAMES+=("grok rule: $name")
+
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$(readlink -f "$rule")" ]; then
+        echo "✓ Grok rule '$name' is already installed and up to date."
+        STATUSES+=("up-to-date")
+        continue
+      fi
+
+      echo ""
+      echo "⚠ Grok rule '$name' already exists at $target"
+      read -rp "  Replace it? [y/N] " answer
+      case "$answer" in
+        [yY]|[yY][eE][sS])
+          ln -sf "$rule" "$target"
+          STATUSES+=("replaced")
+          ;;
+        *)
+          STATUSES+=("skipped")
+          ;;
+      esac
+    else
+      ln -sf "$rule" "$target"
+      STATUSES+=("installed")
+    fi
+  done
+fi
+
 # --- Loader installation (.zshrc, .bashrc) ---
 LOADER_MARKER="# toolkit-loader"
 LOADER_LINE="source \"$SCRIPT_DIR/loader.sh\" $LOADER_MARKER"
@@ -317,3 +354,4 @@ echo ""
 echo "Commands directory: $TARGET_DIR"
 echo "Cursor skills directory: $SKILLS_TARGET_DIR"
 echo "Cursor rules directory: $RULES_TARGET_DIR"
+echo "Grok rules directory: $GROK_RULES_TARGET_DIR"

@@ -23,6 +23,14 @@ Global rules located in `.cursor/rules/`:
 |------|-------------|
 | `ship-on-completion` | At the end of a code-change task, commit, push, and open an MR/PR |
 
+### Grok Build rules
+
+Global rules located in `.grok/rules/`:
+
+| Rule | Description |
+|------|-------------|
+| `work-in-worktree` | Make repo changes in a new worktree under `~/.grok/worktrees/<repo>/<branch>`, following each repo's own rules (same as ym's session prompt) |
+
 ### Statuslines
 
 | Tool | Script | Shows |
@@ -72,7 +80,7 @@ Defined in `aliases.sh`, loaded automatically via `loader.sh`:
 ./install.sh
 ```
 
-This creates symlinks from the commands in this repo to `~/.claude/commands/` (Claude Code) and from `.cursor/skills/*` and `.cursor/rules/*.mdc` to `~/.cursor/skills/` and `~/.cursor/rules/` (Cursor), making them available globally as `/babysit`, `/brainstorm`, `/commit-and-push`, and `/request-review`. If a command or skill already exists, you'll be prompted to replace or skip it.
+This creates symlinks from the commands in this repo to `~/.claude/commands/` (Claude Code) and from `.cursor/skills/*` and `.cursor/rules/*.mdc` to `~/.cursor/skills/` and `~/.cursor/rules/` (Cursor), and from `.grok/rules/*.md` to `~/.grok/rules/` (Grok Build), making them available globally as `/babysit`, `/brainstorm`, `/commit-and-push`, and `/request-review`. If a command or skill already exists, you'll be prompted to replace or skip it.
 
 `install.sh` adds this to both `~/.zshrc` and `~/.bashrc`. To load aliases manually, add this to your `.zshrc` or `.bashrc`:
 
