@@ -14,7 +14,7 @@ There is no build system, test suite, or package manager. All files are plain sh
 ./install.sh
 ```
 
-Creates symlinks from `.claude/commands/*.md` → `~/.claude/commands/` and `.claude/statusline.sh` → `~/.claude/statusline.sh`, updates `~/.claude/settings.json` for the statusline, does the same for `.cursor/statusline.sh` → `~/.cursor/statusline.sh` and `~/.cursor/cli-config.json`, links that same script to `~/.grok/statusline.sh` (or `$GROK_HOME/statusline.sh`) and writes the `[ui.status_line]` table in `~/.grok/config.toml`, and appends a `source` line for `loader.sh` to both `~/.zshrc` and `~/.bashrc`.
+Creates symlinks from `.claude/commands/*.md` → `~/.claude/commands/` and `.claude/statusline.sh` → `~/.claude/statusline.sh`, updates `~/.claude/settings.json` for the statusline, does the same for `.cursor/statusline.sh` → `~/.cursor/statusline.sh` and `~/.cursor/cli-config.json`, links that same script to `~/.grok/statusline.sh` (or `$GROK_HOME/statusline.sh`) and writes the `[ui.status_line]` table in `~/.grok/config.toml`, symlinks `.grok/rules/*.md` → `~/.grok/rules/`, and appends a `source` line for `loader.sh` to both `~/.zshrc` and `~/.bashrc`.
 
 To load aliases manually, add to `.zshrc` or `.bashrc`:
 ```bash
@@ -52,6 +52,13 @@ Cursor Agent Skills — the same workflows as `.claude/commands/`, in `SKILL.md`
 ### .cursor/rules/
 Global Cursor rules (`*.mdc`). `install.sh` symlinks each one into `~/.cursor/rules/`, so they apply in every project.
 - `ship-on-completion.mdc` — always applied; after a task that changes code, verify, branch off the default branch, commit, push, and open an MR/PR (GitLab via `glab`, GitHub via `gh`)
+
+### .grok/rules/
+Global Grok Build rules (`*.md`; Grok doesn't load `.mdc`). `install.sh` symlinks each one into `~/.grok/rules/`
+(or `$GROK_HOME/rules/`), which Grok loads in every project.
+- `work-in-worktree.md` — make repo changes in a new worktree at `~/.grok/worktrees/<repo>/<branch>`, never in the
+  checkout, and read each changed repo's own rules and skills first. Mirrors the prompt ym appends to every session
+  (`worktreePrompt` in ym's `src/core/folders.ts`), which uses `~/.ym/worktrees/` instead
 
 ### .claude/statusline.sh
 Claude Code statusline script. Reads JSON from stdin and outputs: directory name, git branch (with dirty indicator), model name, and a color-coded context window progress bar.
